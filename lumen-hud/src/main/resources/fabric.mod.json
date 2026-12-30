@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "lumenhud",
+  "version": "${version}",
+  "name": "Lumen HUD",
+  "description": "Виджеты FPS, пинга и времени со своими шрифтами и свечением.",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["dev.lumenhud.LumenHud"]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.9",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

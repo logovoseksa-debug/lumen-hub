@@ -1,0 +1,60 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
+}
+
+base {
+    archivesName = 'lumen-hud'
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+}
+
+// IBM Plex Sans (SIL OFL) скачивается при первой сборке и упаковывается внутрь .jar
+tasks.register('downloadFonts') {
+    def outDir = layout.buildDirectory.dir('generated/fonts')
+    outputs.dir(outDir)
+    doLast {
+        def base = 'https://raw.githubusercontent.com/IBM/plex/%40ibm/plex-sans%401.1.0/packages/plex-sans/'
+        def dir = new File(outDir.get().asFile, 'assets/lumenhud/fonts')
+        dir.mkdirs()
+        ['fonts/complete/ttf/IBMPlexSans-Regular.ttf',
+         'fonts/complete/ttf/IBMPlexSans-Bold.ttf',
+         'LICENSE.txt'].each { path ->
+            def target = new File(dir, path.substring(path.lastIndexOf('/') + 1))
+            if (!target.exists()) {
+                def tmp = new File(dir, target.name + '.tmp')
+                new URI(base + path).toURL().openStream().withCloseable { input ->
+                    tmp.withOutputStream { output -> output << input }
+                }
+                if (!tmp.renameTo(target)) {
+                    throw new GradleException('Не удалось сохранить ' + target)
+                }
+            }
+        }
+    }
+}
+
+sourceSets.main.resources.srcDir(tasks.named('downloadFonts'))
+
+processResources {
+    def modVersion = project.version
+    inputs.property 'version', modVersion
+    filesMatching('fabric.mod.json') {
+        expand 'version': modVersion
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 21
+    options.encoding = 'UTF-8'
+    options.compilerArgs << '-Xlint:deprecation,unchecked'
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
